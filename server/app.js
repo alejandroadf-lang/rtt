@@ -180,6 +180,9 @@ export function createApp({ env = process.env, translator, listen, speak, check,
             theirOutput: other.output,
             documents: room.docs.map((d) => d.name),
             partnerHere: Boolean(other.socket),
+            // The host is the only one who needs the other person's link: it is what the
+            // Invite button sends, so there is one link to share instead of two to choose between.
+            ...(seat === 'host' ? { invite: room.seats.guest.token } : {}),
           });
         }
         if (req.method === 'PUT' && match[2] === '/me') {

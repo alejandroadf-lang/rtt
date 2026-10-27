@@ -15,7 +15,7 @@ cp .env.example .env   # set ELEVENLABS_API_KEY, ANTHROPIC_API_KEY and ROOM_ACCE
 node --env-file=.env server/index.js
 ```
 
-Open `http://localhost:3000`, create the room, and send the second link to the other person. Each of you then chooses **I speak** and **I hear** (usually the same language; they can differ, and either can be changed mid-conversation). The page shows what the other person chose. Use headphones: with speakers the microphone hears the other person's translated voice and translates it again.
+Open `http://localhost:3000` and tap **Create room**: you land in the room, and **Invite** sends the one link the other person needs. Each person chooses **I speak** (what they hear is the same language, unless they set it apart under Settings), reads three short lines, and taps **Start**, which turns on sound and the microphone together. A status line always says whether to wait or talk: *Your turn*, *They are speaking*, *Translating*, *Playing the translation*. Use headphones: with speakers the microphone hears the other person's translated voice and translates it again.
 
 ## Their own voice, underneath
 

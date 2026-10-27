@@ -753,3 +753,41 @@ test('the speaker\'s own voice reaches the other person while they speak, tagged
   guest.ws.close();
   stop(app.server);
 });
+
+// ── a simpler start: one link, and a named wait ─────────────────────────────
+
+test('only the host is given the other person\'s link, so there is one link to send', async () => {
+  const { app } = harness();
+  const base = await start(app.server);
+  const made = await newRoom(base);
+  const info = async (token) => (await fetch(`${base}/api/rooms/${made.roomId}`, { headers: { 'x-room-token': token } })).json();
+  assert.equal((await info(made.hostToken)).invite, made.guestToken);
+  assert.equal((await info(made.guestToken)).invite, undefined, 'a guest is not handed the host\'s token or any other');
+  stop(app.server);
+});
+
+test('the listener is told "translating" as soon as a sentence is finished, before the translation is ready', async () => {
+  const said = {};
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const app = createApp({
+    env: ENV,
+    translator: { translate: async ({ text }) => { await gate; return text; } },
+    listen: async ({ language, onCommitted }) => { said[language] = onCommitted; return { send() {}, close() {} }; },
+    speak: async () => {},
+  });
+  const base = await start(app.server);
+  const made = await newRoom(base, ['es', 'es'], ['ar', 'ar']);
+  const host = await open(base, made.roomId, made.hostToken);
+  const guest = await open(base, made.roomId, made.guestToken);
+  await until(() => host.messages.some((m) => m.type === 'partner'));
+  said.es('Hola');
+  await until(() => guest.messages.some((m) => m.type === 'translating'));
+  assert.equal(guest.messages.some((m) => m.type === 'turn' && m.translated), false, 'the translation is still being written');
+  assert.equal(host.messages.some((m) => m.type === 'translating'), false, 'the speaker is not told this');
+  release();
+  await until(() => guest.messages.some((m) => m.type === 'turn' && m.translated));
+  host.ws.close();
+  guest.ws.close();
+  stop(app.server);
+});

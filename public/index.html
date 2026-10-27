@@ -8,111 +8,156 @@
 <style>
   :root {
     --bg: #f6f3ee; --surface: #fffdf9; --ink: #1d2433; --muted: #5d6677; --line: #ddd6ca;
-    --accent: #0b5d63; --accent-ink: #ffffff; --you: #e8f1ee; --them: #f3ece0; --warn: #9a3412;
+    --accent: #0b5d63; --accent-ink: #ffffff; --accent-soft: #e1eeee; --warm: #8a4b0f; --warm-soft: #f6e9d6;
+    --you: #e8f1ee; --them: #f3ece0; --warn: #9a3412;
     --display: 'Fraunces', Georgia, serif; --body: 'IBM Plex Sans', system-ui, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #12171f; --surface: #1a212c; --ink: #e8ebf0; --muted: #98a2b3; --line: #2b3442;
-      --accent: #5fc1c7; --accent-ink: #0c1a1c; --you: #1d2f2e; --them: #2a2620; --warn: #fb923c;
+      --accent: #5fc1c7; --accent-ink: #0c1a1c; --accent-soft: #1b3438; --warm: #f0b36b; --warm-soft: #3a2f1f;
+      --you: #1d2f2e; --them: #2a2620; --warn: #fb923c;
     }
   }
   :root[data-theme="dark"] {
     --bg: #12171f; --surface: #1a212c; --ink: #e8ebf0; --muted: #98a2b3; --line: #2b3442;
-    --accent: #5fc1c7; --accent-ink: #0c1a1c; --you: #1d2f2e; --them: #2a2620; --warn: #fb923c;
+    --accent: #5fc1c7; --accent-ink: #0c1a1c; --accent-soft: #1b3438; --warm: #f0b36b; --warm-soft: #3a2f1f;
+    --you: #1d2f2e; --them: #2a2620; --warn: #fb923c;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
-  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 20px; }
-  h1 { font: 600 clamp(1.8rem, 5vw, 2.4rem)/1.1 var(--display); margin: 0; text-wrap: balance; }
-  h2 { font: 600 1.1rem var(--display); margin: 0 0 8px; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 24px; display: grid; gap: 16px; }
+  h1 { font: 600 clamp(1.6rem, 5vw, 2.1rem)/1.1 var(--display); margin: 0; }
+  h2 { font: 600 1.2rem var(--display); margin: 0 0 8px; }
+  h3 { font: 600 .95rem var(--body); margin: 16px 0 6px; }
   p { margin: 0; color: var(--muted); max-width: 62ch; }
-  section { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
   label { display: block; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-  select, button, input[type=file] { font: inherit; }
-  select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
-  button { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+  select, button, input { font: inherit; }
+  select, input[type=password] { width: 100%; padding: 12px; min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  button { padding: 12px 18px; min-height: 48px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; cursor: pointer; }
   button.quiet { background: transparent; color: var(--accent); }
-  button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  button[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: #fff; }
-  .links { display: grid; gap: 10px; margin-top: 12px; }
-  .link { padding: 10px; background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; overflow-wrap: anywhere; font-size: .9rem; }
-  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  #log { display: grid; gap: 10px; min-height: 160px; max-height: 50vh; overflow-y: auto; }
-  .turn { padding: 10px 12px; border-radius: 10px; max-width: 92%; }
-  .turn.you { background: var(--you); justify-self: start; }
-  .turn.them { background: var(--them); justify-self: end; }
+  button.big { width: 100%; min-height: 56px; font-size: 1.1rem; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, #log:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .steps { margin: 14px 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: step; }
+  .steps li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; color: var(--ink); }
+  .steps li::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .hint { font-size: .9rem; margin-top: 6px; }
+  .note { margin-top: 10px; color: var(--warn); }
+
+  /* The status line: always visible, always words (never colour alone). */
+  .state { padding: 14px 18px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; font-size: 1.2rem; text-align: center; }
+  .state[data-state="turn"], .state[data-state="you"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .state[data-state="they"], .state[data-state="translating"], .state[data-state="playing"] { border-color: var(--warm); background: var(--warm-soft); color: var(--ink); }
+  .state[data-state="muted"], .state[data-state="waiting"] { color: var(--muted); }
+  .langs { text-align: center; font-size: .9rem; }
+  .problem { color: var(--warn); font-weight: 500; }
+
+  #log { display: grid; gap: 10px; align-content: start; min-height: 180px; max-height: 46vh; overflow-y: auto; padding: 2px; }
+  .turn { padding: 12px 14px; border-radius: 14px; max-width: 94%; }
+  .turn.them { background: var(--them); justify-self: start; }
+  .turn.you { background: var(--you); justify-self: end; }
+  .turn .big { display: block; font-size: 1.15rem; }
   .turn .small { display: block; font-size: .85rem; color: var(--muted); margin-top: 4px; }
   .turn .bad { color: var(--warn); }
-  #partial { color: var(--muted); font-style: italic; min-height: 1.5em; }
-  #status { font-size: .9rem; color: var(--muted); }
-  #status.bad { color: var(--warn); }
+  .empty { text-align: center; padding: 24px 8px; }
+  #partial { color: var(--muted); font-style: italic; min-height: 1.5em; text-align: center; }
+
+  .controls { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 10px 0 4px; background: var(--surface); }
+  #mic[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: #fff; }
+
+  details { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .grid2 { display: grid; gap: 12px; }
+  input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row select { flex: 1; }
   ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); }
-  [hidden] { display: none !important; }
+  textarea { width: 100%; margin-top: 10px; font: 12px/1.4 ui-monospace, monospace; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  @media (prefers-reduced-motion: no-preference) { .state { transition: background .2s, border-color .2s; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Interpreter Room</h1>
-    <p>Each person speaks and hears their own language. The interpreter uses the documents you attach to choose the right words.</p>
   </header>
 
   <section id="create" hidden>
     <h2>Start a conversation</h2>
-    <p>You get two links: one for you, one for the other person. Each of you then chooses what you speak and what you hear.</p>
-    <div id="codeBox" hidden style="margin-top:12px">
+    <p>You get one link to send. Everything else happens in the room.</p>
+    <div id="codeBox" hidden style="margin-top:14px">
       <label for="code">Access code</label>
-      <input id="code" type="password" autocomplete="off" style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit">
+      <input id="code" type="password" autocomplete="off">
     </div>
-    <p style="margin-top:12px"><button id="start">Create room</button></p>
-    <div id="links" class="links" hidden></div>
+    <p style="margin-top:14px"><button id="start" class="big">Create room</button></p>
+    <p id="createNote" class="note" role="alert" hidden></p>
   </section>
 
-  <section id="room" hidden>
-    <div class="row">
-      <div><label for="mine">I speak</label><select id="mine"></select></div>
-      <div><label for="hear">I hear (same as I speak, normally)</label><select id="hear"></select></div>
-    </div>
-    <div style="margin-top:12px">
-      <label for="voice">My voice (how they hear me)</label>
-      <div style="display:flex;gap:8px"><select id="voice" style="flex:1"></select><button id="listen" class="quiet" type="button">Listen</button></div>
-    </div>
-    <div style="margin-top:12px">
-      <label for="bg">Their own voice, quietly underneath</label>
-      <input id="bg" type="range" min="0" max="40" value="15" style="width:100%" aria-describedby="bgHelp">
-      <p id="bgHelp" style="font-size:.85rem">You hear them faintly while they speak, so you know to wait; the translation follows at full volume. Turn it to 0 to hear only the translation.</p>
-    </div>
-    <p id="theirs" style="margin-top:10px"></p>
-    <p id="speaking" role="status" style="font-weight:600;color:var(--accent)" hidden>They are speaking...</p>
-    <p id="warn" role="alert" style="margin-top:6px;color:var(--warn)" hidden></p>
-    <p style="margin-top:10px"><button id="sound" hidden>Tap to turn on sound</button></p>
-    <div class="bar" style="margin-top:12px">
-      <span id="status" role="status"></span>
-      <button id="mic" aria-pressed="false">Start talking</button>
-    </div>
-    <p id="partial" aria-live="off"></p>
+  <section id="welcome" hidden>
+    <h2>Talk in your own language</h2>
+    <label for="mine">I speak</label>
+    <select id="mine"></select>
+    <p class="hint">You will hear the other person in this language too.</p>
+    <ol class="steps">
+      <li><span><strong>Speak in short sentences</strong>, then pause.</span></li>
+      <li><span><strong>You hear them faintly</strong>, then the translation.</span></li>
+      <li><span><strong>Wait for "Your turn"</strong> before you answer.</span></li>
+    </ol>
+    <p>Headphones work best. Without them, the microphone can pick up the translation.</p>
+    <p style="margin-top:16px"><button id="begin" class="big">Start</button></p>
+    <p id="beginNote" class="note" role="alert" hidden></p>
   </section>
 
-  <section id="transcript" hidden>
-    <h2>Conversation</h2>
-    <div id="log" role="log" aria-live="polite"></div>
-  </section>
+  <section id="live" hidden>
+    <div id="state" class="state" role="status" aria-live="polite" data-state="waiting">Connecting...</div>
+    <p id="langs" class="langs" style="margin-top:8px"></p>
+    <p id="problem" class="problem" role="alert" hidden style="margin-top:8px;text-align:center"></p>
 
-  <section id="diag" hidden>
-    <h2>Something wrong?</h2>
-    <p>Copies what this room recorded (languages, voices, timings, errors, no audio) so it can be pasted into a message for help.</p>
-    <p style="margin-top:10px"><button id="copyDiag" class="quiet" type="button">Copy diagnostics</button></p>
-    <textarea id="diagText" readonly rows="8" hidden aria-label="Diagnostics" style="width:100%;margin-top:10px;font:12px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px"></textarea>
-  </section>
+    <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Conversation" style="margin-top:12px">
+      <p id="empty" class="empty">Your conversation will appear here, in both languages.</p>
+    </div>
+    <p id="partial" aria-hidden="true"></p>
 
-  <section id="docs" hidden>
-    <h2>Documents for this conversation</h2>
-    <p>Text files (.txt, .md, .csv, .json, .html). Names, terms and wording in them are used when translating. The other person sees the file names (not the contents) when they open the room.</p>
-    <p style="margin-top:10px"><input id="file" type="file" multiple accept=".txt,.md,.markdown,.csv,.json,.html,.htm" aria-label="Attach documents"></p>
-    <ul id="doclist"></ul>
+    <div class="controls">
+      <button id="mic" aria-pressed="false" aria-label="Mute microphone" class="big">Mic on</button>
+      <button id="invite" class="quiet" hidden>Invite</button>
+    </div>
+    <p style="text-align:center"><button id="docsChip" class="quiet" hidden style="min-height:40px"></button></p>
+
+    <details id="settings">
+      <summary>Settings</summary>
+      <div class="grid2">
+        <div><label for="mine2">I speak</label><select id="mine2"></select></div>
+        <div>
+          <label for="voice">My voice (how they hear me)</label>
+          <div class="row"><select id="voice"></select><button id="listen" class="quiet" type="button">Listen</button></div>
+        </div>
+        <div>
+          <label for="hear">I want to hear</label>
+          <select id="hear"></select>
+          <p class="hint">Normally the same as the language you speak.</p>
+        </div>
+        <div>
+          <label for="bg">Their own voice, quietly underneath</label>
+          <input id="bg" type="range" min="0" max="40" value="15">
+          <p class="hint">Turn it to 0 to hear only the translation.</p>
+        </div>
+        <p id="theirs"></p>
+        <p id="warn" class="problem" hidden></p>
+      </div>
+      <h3 id="docsHeading">Documents for this conversation</h3>
+      <p>Text files (.txt, .md, .csv, .json, .html). Names and terms in them are used when translating. The other person sees the file names, not the contents.</p>
+      <p style="margin-top:10px"><input id="file" type="file" multiple accept=".txt,.md,.markdown,.csv,.json,.html,.htm" aria-label="Attach documents"></p>
+      <ul id="doclist"></ul>
+      <h3>Something wrong?</h3>
+      <p>Copies what this room recorded (languages, voices, timings, errors; no audio) so it can be pasted into a message for help.</p>
+      <p style="margin-top:10px"><button id="copyDiag" class="quiet" type="button">Copy diagnostics</button></p>
+      <textarea id="diagText" readonly rows="8" hidden aria-label="Diagnostics"></textarea>
+    </details>
   </section>
 </main>
 <script type="module" src="/app.js"></script>

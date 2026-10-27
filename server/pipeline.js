@@ -50,6 +50,10 @@ export function createPipeline({ translator, speak, send, sendAudio, canSpeak = 
       return;
     }
 
+    // The listener sees "Translating" the moment the speaker's sentence is finished, so
+    // the wait has a name from the first instant instead of looking like nothing.
+    send(room, listenerName, { type: 'translating', id });
+
     let translated;
     try {
       // The last turn is searched too: "and the penalty?" finds the contract
