@@ -791,3 +791,13 @@ test('the listener is told "translating" as soon as a sentence is finished, befo
   guest.ws.close();
   stop(app.server);
 });
+
+test('translation does not wait on thinking, and sends each model only what it accepts', async () => {
+  const sent = [];
+  const anthropic = { messages: { create: async (p) => { sent.push(p); return { content: [{ type: 'text', text: 'Hi' }] }; } } };
+  for (const model of ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-haiku-4-5']) {
+    await createTranslator({ anthropic, model }).translate({ text: 'Hola', from: 'es', to: 'en' });
+  }
+  assert.deepEqual(sent.map((p) => [p.thinking?.type, p.output_config?.effort]), [['disabled', undefined], [undefined, 'low'], [undefined, undefined]]);
+  assert.ok(sent[1].max_tokens > sent[0].max_tokens, 'a model that must think gets room for it');
+});

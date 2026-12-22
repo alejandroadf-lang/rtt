@@ -35,17 +35,24 @@ export function buildSystem({ from, to, passages, history }) {
   return lines.join('\n');
 }
 
-/**
- * Returns { translate }, bound to an Anthropic client and a model. The call is
- * kept to `model`, `max_tokens`, `system` and `messages`: nothing else is sent,
- * so a model that rejects an optional parameter cannot break the room.
- */
+// Current Claude models think before they answer. For one spoken sentence that is
+// only waiting, and it is spent out of max_tokens, so a long thought could leave no
+// translation at all. Haiku 5.5 can switch it off; the larger 5.x models refuse
+// that, so they get the least effort and room for it. Any other model is sent
+// neither, so one that rejects an optional parameter cannot break the room.
+function thinkingFor(model) {
+  if (/^claude-haiku-5/.test(model)) return { max_tokens: MAX_TOKENS, thinking: { type: 'disabled' } };
+  if (/^claude-(sonnet|opus|fable)-5/.test(model)) return { max_tokens: MAX_TOKENS + 2000, output_config: { effort: 'low' } };
+  return { max_tokens: MAX_TOKENS };
+}
+
+/** Returns { translate }, bound to an Anthropic client and a model. */
 export function createTranslator({ anthropic, model }) {
   return {
     async translate({ text, from, to, passages = [], history = [] }) {
       const res = await anthropic.messages.create({
         model,
-        max_tokens: MAX_TOKENS,
+        ...thinkingFor(model),
         system: buildSystem({ from, to, passages, history }),
         messages: [{ role: 'user', content: text }],
       });
